@@ -17,5 +17,9 @@ public class BasePersonInfo {
     private int birthYear;
     private Gender gender;
 
+    public BasePersonInfo(String firstName, String lastName) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
 
 }

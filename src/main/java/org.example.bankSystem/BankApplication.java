@@ -19,8 +19,19 @@ public class BankApplication {
 
     private static int nextCardNumber = 1000;
 
+
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        Account testAccount = new ShortTermAccount(
+                1000.0, "TEST-1", "1234", null, 2.0, 0.2
+        );
+
+        boolean result = testAccount.deductGovernmentShare();
+
+        System.out.println("Deduction successful: " + result);
+        System.out.println("Balance after deduction: " + testAccount.getBalance());
+
         showMainMenu(scanner);
     }
 
@@ -173,9 +184,13 @@ public class BankApplication {
         String typeChoice = scanner.nextLine().trim();
         Account account;
         String cardNumber;
-        String cardPassword = password;
 
-        switch (typeChoice) {
+        String cardPassword = password;
+        double governmentShare = 0.2;
+
+
+
+            switch (typeChoice) {
             case "1" -> {
                 double rate = readNumber(scanner, "Enter daily interest rate (%): ");
                 if (!Double.isFinite(rate) || rate < 0) {
@@ -183,7 +198,10 @@ public class BankApplication {
                     return;
                 }
                 cardNumber = generateCardNumber();
-                account = new ShortTermAccount(openingBalance, cardNumber, cardPassword, null, rate);
+                account = new ShortTermAccount(
+                        openingBalance, cardNumber, cardPassword, null, rate, governmentShare
+                );
+
             }
             case "2" -> {
                 double rate = readNumber(scanner, "Enter monthly interest rate (%): ");
@@ -192,11 +210,18 @@ public class BankApplication {
                     return;
                 }
                 cardNumber = generateCardNumber();
-                account = new LongTermAccount(openingBalance, cardNumber, cardPassword, null, rate);
+                account = new LongTermAccount(
+                        openingBalance, cardNumber, cardPassword, null, rate, governmentShare
+                );
+
             }
             case "3" -> {
                 cardNumber = generateCardNumber();
-                account = new GharzolhasaneAccount(openingBalance, cardNumber, cardPassword, null);
+
+                account = new GharzolhasaneAccount(
+                        openingBalance, cardNumber, cardPassword, null, governmentShare
+                );
+
             }
             default -> {
                 System.out.println("Invalid account type.");
@@ -204,7 +229,10 @@ public class BankApplication {
             }
         }
 
-        Member member = memberManagement.register(firstName, lastName, username, password, openingBalance);
+        Member member = memberManagement.register(
+                firstName, lastName, username, password
+        );
+
 
         if (member == null) {
             System.out.println("Registration failed.");

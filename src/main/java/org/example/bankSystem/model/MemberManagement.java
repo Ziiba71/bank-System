@@ -6,8 +6,8 @@ public class MemberManagement {
     private int memberCount = 0;
 
     public Member register(String firstName, String lastName,
-                           String username, String password,
-                           double openingBalance) {
+                           String username, String password) {
+
 
         for (int i = 0; i < memberCount; i++) {
             if (members[i] != null && username != null && username.equals(members[i].getUsername())) {
@@ -21,9 +21,9 @@ public class MemberManagement {
             return null;
         }
 
-        Member member = new Member(
-                firstName, lastName, username, password, openingBalance
-        );
+        Member member = new Member(firstName, lastName, username, password);
+
+
 
         members[memberCount] = member;
         memberCount++;
@@ -32,22 +32,17 @@ public class MemberManagement {
     }
 
     public Member login(String username, String password) {
-        if (username == null || password == null) {
-            return null;
-        }
-
         for (int i = 0; i < memberCount; i++) {
-            Member m = members[i];
-            if (m != null && username.equals(m.getUsername())) {
-                // بررسی تطابق پسورد
-                if (m.passwordMatches(password)) {
-                    return m;
-                }
+            Member member = members[i];
+
+            if (member != null && member.matchesCredentials(username, password)) {
+                return member;
             }
         }
 
         return null;
     }
+
 
     public Account findAccountByCardNumber(String cardNumber) {
         if (cardNumber == null || cardNumber.isBlank()) {
