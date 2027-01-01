@@ -42,9 +42,13 @@ public class AdminMenu {
                 case 2 -> removeAccount();
                 case 3 -> changePassword();
                 case 4 -> { return; }
-                default -> System.out.println("Invalid operation.");
+                default -> showInvalidOperation();
             }
         }
+    }
+
+    private void showInvalidOperation() {
+        System.out.println("Invalid operation.");
     }
 
     private void listAccounts() {

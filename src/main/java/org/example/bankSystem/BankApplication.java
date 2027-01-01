@@ -2,6 +2,7 @@ package org.example.bankSystem;
 
 import data.AccountStore;
 import data.MemberStore;
+import exception.InvalidAccountException;
 import menu.AdminMenu;
 import menu.MemberMenu;
 import model.Account;
@@ -31,12 +32,28 @@ public class BankApplication {
 
         int item = readInt("Choose an option: ");
         switch (item) {
-            case 1 -> new AdminMenu(scanner);
-            case 2 -> new MemberMenu(scanner);
+            case 1 -> openAdminMenu();
+            case 2 -> openMemberMenu();
             case 3 -> registerMember();
-            case 4 -> System.exit(0);
-            default -> System.out.println("Invalid operation.");
+            case 4 -> exitApplication();
+            default -> showInvalidOperation();
         }
+    }
+
+    private static void openAdminMenu() {
+        new AdminMenu(scanner);
+    }
+
+    private static void openMemberMenu() {
+        new MemberMenu(scanner);
+    }
+
+    private static void exitApplication() {
+        System.exit(0);
+    }
+
+    private static void showInvalidOperation() {
+        System.out.println("Invalid operation.");
     }
 
     private static void registerMember() {
@@ -55,7 +72,14 @@ public class BankApplication {
             return;
         }
 
-        Account account = createAccount(member, balance);
+        Account account;
+        try {
+            account = createAccount(member, balance);
+        } catch (InvalidAccountException exception) {
+            MemberStore.removeMember(member);
+            System.out.println(exception.getMessage());
+            return;
+        }
         if (account == null) {
             MemberStore.removeMember(member);
             System.out.println("Account creation failed.");
@@ -78,17 +102,28 @@ public class BankApplication {
         String password = readString("Account password: ");
 
         return switch (type) {
-            case 1 -> {
-                double rate = readDouble("Daily interest rate (%): ");
-                yield new ShortTermAccount(accountNumber, balance, password, 0.2, member, rate);
-            }
-            case 2 -> {
-                double rate = readDouble("Monthly interest rate (%): ");
-                yield new LongTermAccount(accountNumber, balance, password, 0.2, member, rate);
-            }
-            case 3 -> new GharzolHasaneAccount(accountNumber, balance, password, 0.0, member);
+            case 1 -> createShortTermAccount(accountNumber, balance, password, member);
+            case 2 -> createLongTermAccount(accountNumber, balance, password, member);
+            case 3 -> createGharzolHasaneAccount(accountNumber, balance, password, member);
             default -> null;
         };
+    }
+
+    private static Account createShortTermAccount(String accountNumber, double balance,
+                                                   String password, Member member) {
+        double rate = readDouble("Daily interest rate (%): ");
+        return new ShortTermAccount(accountNumber, balance, password, 0.2, member, rate);
+    }
+
+    private static Account createLongTermAccount(String accountNumber, double balance,
+                                                  String password, Member member) {
+        double rate = readDouble("Monthly interest rate (%): ");
+        return new LongTermAccount(accountNumber, balance, password, 0.2, member, rate);
+    }
+
+    private static Account createGharzolHasaneAccount(String accountNumber, double balance,
+                                                       String password, Member member) {
+        return new GharzolHasaneAccount(accountNumber, balance, password, 0.0, member);
     }
 
     private static String generateAccountNumber() {

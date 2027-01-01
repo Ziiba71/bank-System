@@ -1,6 +1,7 @@
 package model;
 
 import enums.AccountType;
+import exception.InvalidAccountException;
 
 public class LongTermAccount extends Account {
     private final double monthlyInterestRate;
@@ -9,8 +10,10 @@ public class LongTermAccount extends Account {
     public LongTermAccount(String accountNumber, double balance, String password,
                            double governmentShare, Member owner, double monthlyInterestRate) {
         super(accountNumber, balance, password, governmentShare, owner);
-        this.monthlyInterestRate = Double.isFinite(monthlyInterestRate) && monthlyInterestRate >= 0
-                ? monthlyInterestRate : 0;
+        if (!Double.isFinite(monthlyInterestRate) || monthlyInterestRate < 0) {
+            throw new InvalidAccountException("Interest rate must be zero or greater.");
+        }
+        this.monthlyInterestRate = monthlyInterestRate;
     }
 
     public double getMonthlyInterestRate() {

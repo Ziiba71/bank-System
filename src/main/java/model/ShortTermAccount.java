@@ -1,6 +1,7 @@
 package model;
 
 import enums.AccountType;
+import exception.InvalidAccountException;
 
 public class ShortTermAccount extends Account {
     private final double dailyInterestRate;
@@ -9,8 +10,10 @@ public class ShortTermAccount extends Account {
     public ShortTermAccount(String accountNumber, double balance, String password,
                             double governmentShare, Member owner, double dailyInterestRate) {
         super(accountNumber, balance, password, governmentShare, owner);
-        this.dailyInterestRate = Double.isFinite(dailyInterestRate) && dailyInterestRate >= 0
-                ? dailyInterestRate : 0;
+        if (!Double.isFinite(dailyInterestRate) || dailyInterestRate < 0) {
+            throw new InvalidAccountException("Interest rate must be zero or greater.");
+        }
+        this.dailyInterestRate = dailyInterestRate;
     }
 
     public double getDailyInterestRate() {

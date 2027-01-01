@@ -1,6 +1,10 @@
 package model;
 
 import enums.AccountType;
+import exception.InsufficientBalanceException;
+import exception.InvalidAccountException;
+import exception.LimitExceededException;
+import exception.TransactionFailedException;
 
 import java.time.LocalDate;
 
@@ -15,12 +19,22 @@ public abstract class Account {
 
     protected Account(String accountNumber, double balance, String password,
                       double governmentShare, Member owner) {
-        this.accountNumber = accountNumber != null && accountNumber.matches("\\d{16}")
-                ? accountNumber : "0000000000000000";
-        this.balance = Double.isFinite(balance) && balance >= 0 ? balance : 0;
-        this.password = password == null ? "" : password;
-        this.governmentShare = Double.isFinite(governmentShare)
-                ? Math.max(0, Math.min(1, governmentShare)) : 0;
+        if (accountNumber == null || !accountNumber.matches("\\d{16}")) {
+            throw new InvalidAccountException("Account number must contain 16 digits.");
+        }
+        if (!Double.isFinite(balance) || balance < 0) {
+            throw new InvalidAccountException("Opening balance must be zero or greater.");
+        }
+        if (password == null || password.isBlank() || owner == null) {
+            throw new InvalidAccountException("An account password and owner are required.");
+        }
+        if (!Double.isFinite(governmentShare) || governmentShare < 0 || governmentShare > 1) {
+            throw new InvalidAccountException("Government share must be between 0 and 1.");
+        }
+        this.accountNumber = accountNumber;
+        this.balance = balance;
+        this.password = password;
+        this.governmentShare = governmentShare;
         this.owner = owner;
     }
 
@@ -64,7 +78,7 @@ public abstract class Account {
 
     public boolean deposit(double amount) {
         if (!canDeposit(amount)) {
-            return false;
+            throw new TransactionFailedException("Invalid deposit amount or account balance.");
         }
         balance += amount;
         return true;
@@ -76,17 +90,17 @@ public abstract class Account {
 
     protected final boolean withdrawFromBalance(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) {
-            return false;
+            throw new TransactionFailedException("Amount must be greater than zero.");
         }
         if (amount > balance) {
-            return false;
+            throw new InsufficientBalanceException("Insufficient balance.");
         }
 
         LocalDate today = LocalDate.now();
         double todayTotal = today.equals(lastWithdrawalDate) ? withdrawnToday : 0;
         double totalAfterWithdrawal = todayTotal + amount;
         if (totalAfterWithdrawal > getDailyWithdrawalLimit()) {
-            return false;
+            throw new LimitExceededException("Daily withdrawal limit exceeded.");
         }
 
         balance -= amount;

@@ -1,5 +1,7 @@
 package model;
 
+import exception.TransactionFailedException;
+
 public class AccountManagement {
     public boolean deposit(Account account, double amount) {
         return account != null && account.deposit(amount);
@@ -15,10 +17,10 @@ public class AccountManagement {
 
     public boolean transfer(Account sourceAccount, Account targetAccount, double amount) {
         if (sourceAccount == null || targetAccount == null || sourceAccount == targetAccount) {
-            return false;
+            throw new TransactionFailedException("Choose two different accounts.");
         }
         if (!targetAccount.canDeposit(amount)) {
-            return false;
+            throw new TransactionFailedException("Destination cannot receive this amount.");
         }
         if (!sourceAccount.withdraw(amount)) {
             return false;

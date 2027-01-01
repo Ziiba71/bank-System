@@ -1,6 +1,7 @@
 package model;
 
 import enums.AccountType;
+import exception.TransactionFailedException;
 
 public class GharzolHasaneAccount extends Account {
     public GharzolHasaneAccount(String accountNumber, double balance, String password,
@@ -10,7 +11,7 @@ public class GharzolHasaneAccount extends Account {
 
     @Override
     public boolean deposit(double amount) {
-        return false;
+        throw new TransactionFailedException("Deposits are not allowed for this account.");
     }
 
     @Override
@@ -20,7 +21,7 @@ public class GharzolHasaneAccount extends Account {
 
     @Override
     public boolean withdraw(double amount) {
-        return false;
+        throw new TransactionFailedException("Withdrawals are not allowed for this account.");
     }
 
     @Override
